@@ -1,0 +1,134 @@
+# Traefik: LAN-only HTTPS reverse proxy for every web UI in the house (server03).
+#
+# One Let's Encrypt wildcard cert (*.82greenleaf.net) issued and auto-renewed via
+# DNS-01 against Gandi LiveDNS: nothing is exposed to the internet, no port forwards.
+# Names resolve only on the LAN (UniFi local DNS, see unifi/dns-sync.sh), all -> server03.
+#
+# Every route is a label on this container (no files to copy onto the host), so
+# Portainer's git deploy picks up changes directly. To add a service, copy a
+# router/service label pair below, then re-run unifi/dns-sync.sh.
+#
+# Portainer -> Stacks -> Add stack -> Git repository
+#   Compose path: server03/traefik/docker-compose.yml
+#   Env:          GANDIV5_PERSONAL_ACCESS_TOKEN  (Gandi PAT, scoped to 82greenleaf.net,
+#                 "Manage domain name technical configurations")
+#                 ACME_EMAIL                     (expiry notices from Let's Encrypt)
+
+services:
+  traefik:
+    image: traefik:v3.7.20
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      GANDIV5_PERSONAL_ACCESS_TOKEN: ${GANDIV5_PERSONAL_ACCESS_TOKEN:?set the Gandi PAT}
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --api.dashboard=true
+      - --log.level=INFO
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      # Every router on :443 gets the one wildcard cert.
+      - --entrypoints.websecure.http.tls.certresolver=le
+      - --entrypoints.websecure.http.tls.domains[0].main=82greenleaf.net
+      - --entrypoints.websecure.http.tls.domains[0].sans=*.82greenleaf.net
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.dnschallenge.provider=gandiv5
+      # Check propagation against public resolvers, not the UDM (which serves local overrides).
+      - --certificatesresolvers.le.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53
+      # Backends are LAN hosts; a few (TrueNAS, Portainer, UDM) only offer self-signed HTTPS.
+      - --serverstransport.insecureskipverify=true
+    volumes:
+      - letsencrypt:/letsencrypt
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    labels:
+      traefik.enable: "true"
+
+      # --- Traefik dashboard (read-only) ---
+      traefik.http.routers.traefik.rule: Host(`traefik.82greenleaf.net`)
+      traefik.http.routers.traefik.service: api@internal
+
+      # --- nas06 (192.168.1.5) ---
+      traefik.http.routers.nas.rule: Host(`nas.82greenleaf.net`)
+      traefik.http.routers.nas.service: nas
+      traefik.http.services.nas.loadbalancer.server.url: https://192.168.1.5:443
+
+      traefik.http.routers.sabnzbd.rule: Host(`sabnzbd.82greenleaf.net`)
+      traefik.http.routers.sabnzbd.service: sabnzbd
+      traefik.http.services.sabnzbd.loadbalancer.server.url: http://192.168.1.5:10000
+
+      traefik.http.routers.sonarr.rule: Host(`sonarr.82greenleaf.net`)
+      traefik.http.routers.sonarr.service: sonarr
+      traefik.http.services.sonarr.loadbalancer.server.url: http://192.168.1.5:10004
+
+      traefik.http.routers.radarr.rule: Host(`radarr.82greenleaf.net`)
+      traefik.http.routers.radarr.service: radarr
+      traefik.http.services.radarr.loadbalancer.server.url: http://192.168.1.5:10002
+
+      traefik.http.routers.prowlarr.rule: Host(`prowlarr.82greenleaf.net`)
+      traefik.http.routers.prowlarr.service: prowlarr
+      traefik.http.services.prowlarr.loadbalancer.server.url: http://192.168.1.5:9696
+
+      traefik.http.routers.jellyfin.rule: Host(`jellyfin.82greenleaf.net`)
+      traefik.http.routers.jellyfin.service: jellyfin
+      traefik.http.services.jellyfin.loadbalancer.server.url: http://192.168.1.5:8096
+
+      traefik.http.routers.plex.rule: Host(`plex.82greenleaf.net`)
+      traefik.http.routers.plex.service: plex
+      traefik.http.services.plex.loadbalancer.server.url: http://192.168.1.5:32400
+
+      traefik.http.routers.komodo.rule: Host(`komodo.82greenleaf.net`)
+      traefik.http.routers.komodo.service: komodo
+      traefik.http.services.komodo.loadbalancer.server.url: http://192.168.1.5:9120
+
+      traefik.http.routers.qbittorrent.rule: Host(`qbittorrent.82greenleaf.net`)
+      traefik.http.routers.qbittorrent.service: qbittorrent
+      traefik.http.services.qbittorrent.loadbalancer.server.url: http://192.168.1.5:8090
+
+      traefik.http.routers.resilio.rule: Host(`resilio.82greenleaf.net`)
+      traefik.http.routers.resilio.service: resilio
+      traefik.http.services.resilio.loadbalancer.server.url: http://192.168.1.5:10006
+
+      # --- server03 (192.168.1.4) ---
+      traefik.http.routers.portainer.rule: Host(`portainer.82greenleaf.net`)
+      traefik.http.routers.portainer.service: portainer
+      traefik.http.services.portainer.loadbalancer.server.url: https://192.168.1.4:9443
+
+      traefik.http.routers.ups.rule: Host(`ups.82greenleaf.net`)
+      traefik.http.routers.ups.service: ups
+      traefik.http.services.ups.loadbalancer.server.url: http://192.168.1.4:8080
+
+      traefik.http.routers.chat.rule: Host(`chat.82greenleaf.net`)
+      traefik.http.routers.chat.service: chat
+      traefik.http.services.chat.loadbalancer.server.url: http://192.168.1.4:3000
+
+      traefik.http.routers.music.rule: Host(`music.82greenleaf.net`)
+      traefik.http.routers.music.service: music
+      traefik.http.services.music.loadbalancer.server.url: http://192.168.1.4:8095
+
+      traefik.http.routers.rose-cinema.rule: Host(`rose-cinema.82greenleaf.net`)
+      traefik.http.routers.rose-cinema.service: rose-cinema
+      traefik.http.services.rose-cinema.loadbalancer.server.url: http://192.168.1.4:8765
+
+      traefik.http.routers.tts.rule: Host(`tts.82greenleaf.net`)
+      traefik.http.routers.tts.service: tts
+      traefik.http.services.tts.loadbalancer.server.url: http://192.168.1.4:8004
+
+      # --- homebridge01 (192.168.16.40) ---
+      traefik.http.routers.homebridge.rule: Host(`homebridge.82greenleaf.net`)
+      traefik.http.routers.homebridge.service: homebridge
+      traefik.http.services.homebridge.loadbalancer.server.url: http://192.168.16.40:8581
+
+      # --- UDM Pro (192.168.1.1) ---
+      traefik.http.routers.unifi.rule: Host(`unifi.82greenleaf.net`)
+      traefik.http.routers.unifi.service: unifi
+      traefik.http.services.unifi.loadbalancer.server.url: https://192.168.1.1:443
+
+volumes:
+  letsencrypt:
