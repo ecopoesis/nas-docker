@@ -57,6 +57,11 @@ services:
       traefik.http.routers.nas.service: nas
       traefik.http.services.nas.loadbalancer.server.url: https://192.168.1.5:443
 
+      # nas06 BMC (X10SLL-F IPMI), separate NIC at 192.168.1.43
+      traefik.http.routers.ipmi.rule: Host(`ipmi.82greenleaf.net`)
+      traefik.http.routers.ipmi.service: ipmi
+      traefik.http.services.ipmi.loadbalancer.server.url: https://192.168.1.43:443
+
       traefik.http.routers.sabnzbd.rule: Host(`sabnzbd.82greenleaf.net`)
       traefik.http.routers.sabnzbd.service: sabnzbd
       traefik.http.services.sabnzbd.loadbalancer.server.url: http://192.168.1.5:10000
