@@ -132,6 +132,24 @@ services:
       traefik.http.routers.portainer-hb.service: portainer-hb
       traefik.http.services.portainer-hb.loadbalancer.server.url: https://192.168.16.40:9443
 
+      # --- GL.iNet KVMs (self-signed HTTPS; video/input over websockets) ---
+      traefik.http.routers.kvm01.rule: Host(`kvm01.82greenleaf.net`)
+      traefik.http.routers.kvm01.service: kvm01
+      traefik.http.services.kvm01.loadbalancer.server.url: https://192.168.1.40:443
+
+      traefik.http.routers.kvm02.rule: Host(`kvm02.82greenleaf.net`)
+      traefik.http.routers.kvm02.service: kvm02
+      traefik.http.services.kvm02.loadbalancer.server.url: https://192.168.1.41:443
+
+      traefik.http.routers.kvm03.rule: Host(`kvm03.82greenleaf.net`)
+      traefik.http.routers.kvm03.service: kvm03
+      traefik.http.services.kvm03.loadbalancer.server.url: https://192.168.1.42:443
+
+      # --- dmx (192.168.96.3) ---
+      traefik.http.routers.dmx.rule: Host(`dmx.82greenleaf.net`)
+      traefik.http.routers.dmx.service: dmx
+      traefik.http.services.dmx.loadbalancer.server.url: http://192.168.96.3:80
+
       # --- UDM Pro (192.168.1.1) ---
       traefik.http.routers.unifi.rule: Host(`unifi.82greenleaf.net`)
       traefik.http.routers.unifi.service: unifi
