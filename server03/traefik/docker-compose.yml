@@ -99,7 +99,7 @@ services:
       traefik.http.services.resilio.loadbalancer.server.url: http://192.168.1.5:10006
 
       # --- server03 (192.168.1.4) ---
-      traefik.http.routers.portainer.rule: Host(`portainer.82greenleaf.net`)
+      traefik.http.routers.portainer.rule: Host(`portainer-s03.82greenleaf.net`)
       traefik.http.routers.portainer.service: portainer
       traefik.http.services.portainer.loadbalancer.server.url: https://192.168.1.4:9443
 
@@ -127,6 +127,10 @@ services:
       traefik.http.routers.homebridge.rule: Host(`homebridge.82greenleaf.net`)
       traefik.http.routers.homebridge.service: homebridge
       traefik.http.services.homebridge.loadbalancer.server.url: http://192.168.16.40:8581
+
+      traefik.http.routers.portainer-hb.rule: Host(`portainer-hb.82greenleaf.net`)
+      traefik.http.routers.portainer-hb.service: portainer-hb
+      traefik.http.services.portainer-hb.loadbalancer.server.url: https://192.168.16.40:9443
 
       # --- UDM Pro (192.168.1.1) ---
       traefik.http.routers.unifi.rule: Host(`unifi.82greenleaf.net`)
