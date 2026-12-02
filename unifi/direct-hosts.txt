@@ -1,0 +1,6 @@
+# Names that point straight at a device instead of through Traefik.
+# Format: <fqdn> <ip>
+#
+# dmx: lwIP microcontroller web server; it is several times slower when fetched
+# from server03 than from LAN clients, so it is reached directly over plain HTTP.
+dmx.82greenleaf.net 192.168.96.3

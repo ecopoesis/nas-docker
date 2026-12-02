@@ -3,7 +3,8 @@
 # Sync UniFi local DNS (A records) with the hostnames Traefik serves.
 #
 # Reads every Host(`...`) rule from server03/traefik/docker-compose.yml and makes
-# sure the UDM has an A record for it pointing at the proxy (server03). Creates
+# sure the UDM has an A record for it pointing at the proxy (server03), plus the
+# devices listed in unifi/direct-hosts.txt that bypass the proxy. Creates
 # missing records, fixes wrong ones, and lists (never deletes) records for the
 # domain that Traefik no longer serves.
 #
@@ -36,23 +37,30 @@ api() { curl -skf -b "$jar" -H "X-CSRF-Token: $csrf" -H 'Content-Type: applicati
 base="https://$UDM/proxy/network/v2/api/site/default/static-dns"
 
 existing=$(api "$base")
-wanted=$(grep -oE 'Host\(`[^`]+`\)' "$COMPOSE" | sed -E 's/^Host\(`(.*)`\)$/\1/' | sort -u)
 
-for name in $wanted; do
+# "name ip" pairs: every Traefik Host() -> the proxy, plus direct-hosts.txt entries
+# (devices that bypass the proxy).
+pairs=$(
+  grep -oE 'Host\(`[^`]+`\)' "$COMPOSE" | sed -E "s/^Host\(\`(.*)\`\)\$/\1 $TARGET/"
+  [[ -f direct-hosts.txt ]] && grep -vE '^\s*(#|$)' direct-hosts.txt | awk '{print $1, $2}'
+)
+pairs=$(sort -u <<<"$pairs")
+
+while read -r name ip; do
   rec=$(jq -c --arg n "$name" 'map(select(.key == $n)) | first // empty' <<<"$existing")
   if [[ -z "$rec" ]]; then
-    echo "create  $name -> $TARGET"
+    echo "create  $name -> $ip"
     [[ "$DRY" == 1 ]] || api -X POST "$base" -o /dev/null --data \
-      "$(jq -n --arg n "$name" --arg ip "$TARGET" '{key:$n, value:$ip, record_type:"A", enabled:true}')"
-  elif [[ $(jq -r '"\(.record_type) \(.value) \(.enabled)"' <<<"$rec") != "A $TARGET true" ]]; then
-    echo "update  $name -> $TARGET (was $(jq -r '"\(.record_type) \(.value) enabled=\(.enabled)"' <<<"$rec"))"
+      "$(jq -n --arg n "$name" --arg ip "$ip" '{key:$n, value:$ip, record_type:"A", enabled:true}')"
+  elif [[ $(jq -r '"\(.record_type) \(.value) \(.enabled)"' <<<"$rec") != "A $ip true" ]]; then
+    echo "update  $name -> $ip (was $(jq -r '"\(.record_type) \(.value) enabled=\(.enabled)"' <<<"$rec"))"
     [[ "$DRY" == 1 ]] || api -X PUT "$base/$(jq -r '._id' <<<"$rec")" -o /dev/null --data \
-      "$(jq -c --arg ip "$TARGET" '.value=$ip | .record_type="A" | .enabled=true' <<<"$rec")"
+      "$(jq -c --arg ip "$ip" '.value=$ip | .record_type="A" | .enabled=true' <<<"$rec")"
   else
     echo "ok      $name"
   fi
-done
+done <<<"$pairs"
 
-# Records for the domain that Traefik no longer serves: report only.
+# Records for the domain that nothing above wants any more: report only.
 jq -r --arg d ".$DOMAIN" '.[] | select(.key | endswith($d)) | .key' <<<"$existing" | sort -u |
-  comm -23 - <(echo "$wanted") | sed 's/^/stale   /'
+  comm -23 - <(awk '{print $1}' <<<"$pairs" | sort -u) | sed 's/^/stale   /'

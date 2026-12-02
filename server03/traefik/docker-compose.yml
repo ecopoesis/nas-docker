@@ -145,11 +145,6 @@ services:
       traefik.http.routers.kvm03.service: kvm03
       traefik.http.services.kvm03.loadbalancer.server.url: https://192.168.1.42:443
 
-      # --- dmx (192.168.96.3) ---
-      traefik.http.routers.dmx.rule: Host(`dmx.82greenleaf.net`)
-      traefik.http.routers.dmx.service: dmx
-      traefik.http.services.dmx.loadbalancer.server.url: http://192.168.96.3:80
-
       # --- UDM Pro (192.168.1.1) ---
       traefik.http.routers.unifi.rule: Host(`unifi.82greenleaf.net`)
       traefik.http.routers.unifi.service: unifi
