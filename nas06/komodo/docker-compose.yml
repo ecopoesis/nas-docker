@@ -18,10 +18,10 @@ services:
       komodo.skip: # keep Komodo's StopAllContainers from stopping its own DB
     command: --quiet --wiredTigerCacheSizeGB 0.25
     restart: unless-stopped
-    env_file: ${CONFIG_ROOT:-/mnt/tank/config}/komodo/komodo.env
+    env_file: ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/komodo.env
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/komodo/mongo/db:/data/db
-      - ${CONFIG_ROOT:-/mnt/tank/config}/komodo/mongo/configdb:/data/configdb
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/mongo/db:/data/db
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/mongo/configdb:/data/configdb
 
   core:
     image: ghcr.io/moghtech/komodo-core:2.3.4
@@ -33,7 +33,7 @@ services:
       - mongo
     ports:
       - 9120:9120
-    env_file: ${CONFIG_ROOT:-/mnt/tank/config}/komodo/komodo.env
+    env_file: ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/komodo.env
     environment:
       TZ: Etc/UTC
       KOMODO_DATABASE_ADDRESS: mongo:27017
@@ -49,8 +49,8 @@ services:
       KOMODO_MONITORING_INTERVAL: 15-sec
       KOMODO_RESOURCE_POLL_INTERVAL: 1-hr
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/komodo/keys:/config/keys
-      - ${CONFIG_ROOT:-/mnt/tank/config}/komodo/backups:/backups
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/keys:/config/keys
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/backups:/backups
 
   periphery:
     image: ghcr.io/moghtech/komodo-periphery:2.3.4
@@ -68,10 +68,10 @@ services:
       PERIPHERY_CORE_PUBLIC_KEYS: file:/config/keys/core.pub
       # Stacks/repos are cloned under here. Must be the same path inside and
       # outside the container, or bind mounts in deployed stacks break.
-      PERIPHERY_ROOT_DIRECTORY: ${CONFIG_ROOT:-/mnt/tank/config}/komodo/periphery
+      PERIPHERY_ROOT_DIRECTORY: ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/periphery
       PERIPHERY_INCLUDE_DISK_MOUNTS: /etc/hostname
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/komodo/keys:/config/keys
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/keys:/config/keys
       - /var/run/docker.sock:/var/run/docker.sock
       - /proc:/proc
-      - ${CONFIG_ROOT:-/mnt/tank/config}/komodo/periphery:${CONFIG_ROOT:-/mnt/tank/config}/komodo/periphery
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/periphery:${CONFIG_ROOT:-/mnt/ssd/config}/komodo/periphery

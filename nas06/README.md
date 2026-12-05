@@ -14,8 +14,8 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
 
 ## Storage
 
-- `${CONFIG_ROOT:-/mnt/tank/config}/<app>`: app config, one dataset per app. Moves to
-  the SSD pool later.
+- `${CONFIG_ROOT:-/mnt/ssd/config}/<app>`: app config, one dataset per app, on the
+  `ssd` pool (mirrored Intel D3-S4510s). TrueNAS's Docker data (`ix-apps`) is on `ssd` too.
 - `${MEDIA_ROOT:-/mnt/tank/media}`: `movies/`, `tv/`, `roms/`, `downloads/{complete,incomplete,torrents,resilio}`.
   Plex and Jellyfin mount it read-only.
 - Every app runs as TrueNAS's `apps` user (568:568), with TZ `Etc/UTC`.

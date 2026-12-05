@@ -14,6 +14,6 @@ services:
       TZ: Etc/UTC
       JELLYFIN_PublishedServerUrl: http://192.168.1.5:8096
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/jellyfin/config:/config
-      - ${CONFIG_ROOT:-/mnt/tank/config}/jellyfin/cache:/cache
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/jellyfin/config:/config
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/jellyfin/cache:/cache
       - ${MEDIA_ROOT:-/mnt/tank/media}:/data:ro

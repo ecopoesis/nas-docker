@@ -15,5 +15,5 @@ services:
       - 55555:55555
       - 55555:55555/udp
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/resilio:/mnt/sync
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/resilio:/mnt/sync
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/resilio:/mnt/mounted_folders/downloads

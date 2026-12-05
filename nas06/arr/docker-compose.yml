@@ -20,7 +20,7 @@ services:
     ports:
       - 10000:8080
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/sabnzbd:/config
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/sabnzbd:/config
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/complete:/downloads
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/incomplete:/incomplete-downloads
 
@@ -31,7 +31,7 @@ services:
     ports:
       - 10004:8989
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/sonarr:/config
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/sonarr:/config
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/complete:/downloads
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/incomplete:/incomplete-downloads
       - ${MEDIA_ROOT:-/mnt/tank/media}/tv:/tv
@@ -43,7 +43,7 @@ services:
     ports:
       - 10002:7878
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/radarr:/config
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/radarr:/config
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/complete:/downloads
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/incomplete:/incomplete-downloads
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/resilio:/downloads-resilio
@@ -56,4 +56,4 @@ services:
     ports:
       - 9696:9696
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/prowlarr:/config
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/prowlarr:/config

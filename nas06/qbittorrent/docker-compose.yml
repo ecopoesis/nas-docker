@@ -18,5 +18,5 @@ services:
       - 6881:6881
       - 6881:6881/udp
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/qbittorrent:/config
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/qbittorrent:/config
       - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/torrents:/downloads

@@ -4,8 +4,8 @@ Container manager. It deploys the other `nas06/<stack>/` folders straight from t
 repo and redeploys them when a GitHub webhook reports a push.
 
 - UI: http://192.168.1.5:9120 (user `admin`)
-- State: `/mnt/tank/config/komodo/` (`mongo/`, `keys/`, `backups/`, `periphery/`)
-- Secrets: `/mnt/tank/config/komodo/komodo.env` on nas06 only (template: `komodo.env.example`)
+- State: `/mnt/ssd/config/komodo/` (`mongo/`, `keys/`, `backups/`, `periphery/`)
+- Secrets: `/mnt/ssd/config/komodo/komodo.env` on nas06 only (template: `komodo.env.example`)
 
 ## Bootstrap
 
@@ -17,14 +17,16 @@ through the TrueNAS API.
 ## Adding a stack
 
 1. Create `nas06/<stack>/docker-compose.yml`. Mount config from
-   `${CONFIG_ROOT:-/mnt/tank/config}/<stack>`, never a hard-coded pool path, and
-   create the dataset `tank/config/<stack>` first.
+   `${CONFIG_ROOT:-/mnt/ssd/config}/<stack>`, never a hard-coded pool path, and
+   create the dataset `ssd/config/<stack>` first.
 2. In Komodo: Stacks → New → server `nas06`, repo `ecopoesis/nas-docker`, branch
    `main`, run directory `nas06/<stack>`.
 3. Optional: copy the stack's webhook URL into GitHub (Settings → Webhooks,
    content type `application/json`, secret = `KOMODO_WEBHOOK_SECRET`, push events).
 
-## Moving config to the SSD pool
+## Moving config to another pool
 
-Replicate `tank/config` to the new pool, change `CONFIG_ROOT` everywhere it's set
-(the TrueNAS app and each Komodo stack's environment), then redeploy.
+Config moved from `tank/config` to `ssd/config` on 2026-12-05. To move it again:
+replicate the datasets (`zfs send -R`), change the `CONFIG_ROOT` default in every
+`nas06/*/docker-compose.yml` and in the TrueNAS `komodo` app's YAML, then redeploy
+each stack from Komodo. No stack sets `CONFIG_ROOT` in its Komodo environment.

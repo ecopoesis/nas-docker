@@ -14,7 +14,7 @@ services:
       TZ: Etc/UTC
       VERSION: docker
     volumes:
-      - ${CONFIG_ROOT:-/mnt/tank/config}/plex:/config
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/plex:/config
       - ${MEDIA_ROOT:-/mnt/tank/media}:/data:ro
     tmpfs:
       - /transcode:size=8g   # rare CPU transcodes go to RAM, not the pool
