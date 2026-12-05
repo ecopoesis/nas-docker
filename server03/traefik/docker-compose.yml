@@ -145,6 +145,11 @@ services:
       traefik.http.routers.kvm03.service: kvm03
       traefik.http.services.kvm03.loadbalancer.server.url: https://192.168.1.42:443
 
+      # .43 is nas06-ipmi, so kvm04 is .44
+      traefik.http.routers.kvm04.rule: Host(`kvm04.82greenleaf.net`)
+      traefik.http.routers.kvm04.service: kvm04
+      traefik.http.services.kvm04.loadbalancer.server.url: https://192.168.1.44:443
+
       # --- UDM Pro (192.168.1.1) ---
       traefik.http.routers.unifi.rule: Host(`unifi.82greenleaf.net`)
       traefik.http.routers.unifi.service: unifi
