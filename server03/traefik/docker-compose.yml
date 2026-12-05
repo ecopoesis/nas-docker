@@ -57,10 +57,10 @@ services:
       traefik.http.routers.nas.service: nas
       traefik.http.services.nas.loadbalancer.server.url: https://192.168.1.5:443
 
-      # nas06 BMC (X10SLL-F IPMI), separate NIC at 192.168.1.43
+      # nas06 BMC (X10SLL-F IPMI), separate NIC on mgmt
       traefik.http.routers.ipmi.rule: Host(`ipmi.82greenleaf.net`)
       traefik.http.routers.ipmi.service: ipmi
-      traefik.http.services.ipmi.loadbalancer.server.url: https://192.168.1.43:443
+      traefik.http.services.ipmi.loadbalancer.server.url: https://192.168.128.43:443
 
       traefik.http.routers.sabnzbd.rule: Host(`sabnzbd.82greenleaf.net`)
       traefik.http.routers.sabnzbd.service: sabnzbd
@@ -135,20 +135,20 @@ services:
       # --- GL.iNet KVMs (self-signed HTTPS; video/input over websockets) ---
       traefik.http.routers.kvm01.rule: Host(`kvm01.82greenleaf.net`)
       traefik.http.routers.kvm01.service: kvm01
-      traefik.http.services.kvm01.loadbalancer.server.url: https://192.168.1.40:443
+      traefik.http.services.kvm01.loadbalancer.server.url: https://192.168.128.40:443
 
       traefik.http.routers.kvm02.rule: Host(`kvm02.82greenleaf.net`)
       traefik.http.routers.kvm02.service: kvm02
-      traefik.http.services.kvm02.loadbalancer.server.url: https://192.168.1.41:443
+      traefik.http.services.kvm02.loadbalancer.server.url: https://192.168.128.41:443
 
       traefik.http.routers.kvm03.rule: Host(`kvm03.82greenleaf.net`)
       traefik.http.routers.kvm03.service: kvm03
-      traefik.http.services.kvm03.loadbalancer.server.url: https://192.168.1.42:443
+      traefik.http.services.kvm03.loadbalancer.server.url: https://192.168.128.42:443
 
-      # .43 is nas06-ipmi, so kvm04 is .44
+      # kvm/ipmi live on the mgmt VLAN (192.168.128.0/20)
       traefik.http.routers.kvm04.rule: Host(`kvm04.82greenleaf.net`)
       traefik.http.routers.kvm04.service: kvm04
-      traefik.http.services.kvm04.loadbalancer.server.url: https://192.168.1.44:443
+      traefik.http.services.kvm04.loadbalancer.server.url: https://192.168.128.44:443
 
       # --- UDM Pro (192.168.1.1) ---
       traefik.http.routers.unifi.rule: Host(`unifi.82greenleaf.net`)
