@@ -1,0 +1,21 @@
+# Models to archive on nas06 (tank/models). One per line:
+#
+#   <org/repo>   [revision]   [include globs, comma-separated]
+#
+# - revision: branch, tag or commit; defaults to main. The exact commit downloaded is
+#   recorded in <org>/<repo>/.archive.json.
+# - include: only fetch matching files (plus README, LICENSE, *.json, *.txt). Use it for GGUF
+#   repos, which hold many quantizations, e.g. *Q4_K_M*.
+#
+# Full-repo entries skip duplicate weight formats (.bin/.pt/ONNX/original/...) when the repo
+# has safetensors.
+#
+# Convention: archive the original full-precision weights, plus one GGUF quant of models
+# you'll actually run (for Ollama / llama.cpp on the GPU box).
+#
+# After editing, push and Deploy the `models` stack in Komodo. Removing a line never deletes
+# files.
+#
+# Examples:
+#   Qwen/Qwen3-32B                 main
+#   unsloth/Qwen3-32B-GGUF         main   *Q4_K_M*

@@ -12,6 +12,7 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
 | `qbittorrent/` | qBittorrent (manual torrents) | 8090, 6881 |
 | `resilio/` | Resilio Sync | 10006, 55555 |
 | `filebrowser/` | FileBrowser Quantum (web file manager for `media`) | 10008 |
+| `models/` | One-shot job: archives the AI models in `models/models.txt` from Hugging Face | — |
 
 ## Storage
 
@@ -23,6 +24,9 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
   media snapshots can leave out in-progress jobs and torrents. `complete/` (SABnzbd's
   finished jobs) is deliberately *not* in it: being on the same dataset as `tv/` and
   `movies/` makes Sonarr/Radarr imports instant renames.
+- `${MODELS_ROOT:-/mnt/tank/models}` (`tank/models`, 1M records, not snapshotted, not backed up offsite):
+  AI model weights archived by the `models` stack, one folder per `<org>/<repo>` with an
+  `.archive.json` recording the exact commit. Edit `models/models.txt`, push, then Deploy `models`.
 - SMB share `media` (`smb://192.168.1.5/media`, user `miker`) covers the same tree; all
   I/O runs as `apps:apps`. A Finder copy (⌥-drag) from `downloads/` is a ZFS block clone
   (instant, no extra space); a Finder *move* across the `downloads/` dataset boundary is
