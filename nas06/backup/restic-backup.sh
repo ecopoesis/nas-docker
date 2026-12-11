@@ -1,9 +1,16 @@
 #!/bin/bash
 # Nightly offsite backup: nas06 -> Hetzner Storage Box (u746836, Germany) with restic over SFTP.
 #
+# restic talks to the box through rclone's SFTP backend (`rclone serve restic`), not restic's
+# own: restic's SFTP client runs every request through one SSH session and stalls on each
+# ~96 ms round trip to Germany (~1 MiB/s measured), while rclone keeps many writes in flight
+# (~15 MiB/s). Both ship with TrueNAS.
+#
 # Installed on nas06 as /mnt/ssd/config/restic/backup.sh and run by a TrueNAS cron job (root).
 # Everything it needs lives in /mnt/ssd/config/restic (root-only, mode 700):
-#   ssh_key, known_hosts   SSH login to the Storage Box (ECDSA P-384, key-only, port 23)
+#   ssh_key, known_hosts   SSH login to the Storage Box (ECDSA P-384, key-only, port 23).
+#                          known_hosts holds all three host key types; rclone's SSH library
+#                          rejects the box if the type it negotiates isn't listed.
 #   password               restic repository password (also in the owner's password manager)
 #   excludes               paths left out (rebuildable caches)
 #   cache/                 restic's local metadata cache
@@ -24,12 +31,15 @@ HOST=u746836.your-storagebox.de
 USER_=u746836
 SNAP=restic   # temporary ZFS snapshot name used for each run
 
-export RESTIC_REPOSITORY="sftp:${USER_}@${HOST}:restic"
+export RESTIC_REPOSITORY="rclone:hz:restic"
 export RESTIC_PASSWORD_FILE="$D/password"
 export RESTIC_CACHE_DIR="$D/cache"
-SFTP_CMD="ssh -p 23 -i $D/ssh_key -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=$D/known_hosts -o ServerAliveInterval=60 ${USER_}@${HOST} -s sftp"
+# rclone remote "hz", defined entirely in environment variables (no rclone.conf).
+export RCLONE_CONFIG_HZ_TYPE=sftp RCLONE_CONFIG_HZ_HOST="$HOST" RCLONE_CONFIG_HZ_USER="$USER_" \
+       RCLONE_CONFIG_HZ_PORT=23 RCLONE_CONFIG_HZ_KEY_FILE="$D/ssh_key" \
+       RCLONE_CONFIG_HZ_KNOWN_HOSTS_FILE="$D/known_hosts" RCLONE_CONFIG_HZ_SHELL_TYPE=none
 
-r() { restic -o sftp.command="$SFTP_CMD" "$@"; }
+r() { restic -o rclone.args="serve restic --stdio --config /dev/null" -o rclone.connections=8 "$@"; }
 
 if [[ "${1:-}" == "restic" ]]; then shift; r "$@"; exit; fi
 
