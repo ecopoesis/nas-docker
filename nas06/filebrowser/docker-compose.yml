@@ -2,9 +2,10 @@
 # (The original File Browser project was archived in 2026; Quantum is the maintained fork.)
 #
 # Runs as TrueNAS's "apps" user, so anything it creates or moves matches what the media
-# containers expect. Settings are in config.yaml next to this file. The database, thumbnail
-# cache and filebrowser.env (FILEBROWSER_ADMIN_PASSWORD, not in git) live in
-# ${CONFIG_ROOT}/filebrowser.
+# containers expect. Settings are in config.yaml next to this file. The database and
+# thumbnail cache live in ${CONFIG_ROOT}/filebrowser. The admin password comes from the
+# Komodo secret variable FILEBROWSER_ADMIN_PASSWORD, which the stack's environment
+# (set in Komodo, not in git) passes in as [[FILEBROWSER_ADMIN_PASSWORD]].
 
 services:
   filebrowser:
@@ -18,7 +19,7 @@ services:
       TZ: Etc/UTC
       FILEBROWSER_CONFIG: /config.yaml
       FILEBROWSER_DATABASE_PATH: /state/database.sqlite
-    env_file: ${CONFIG_ROOT:-/mnt/ssd/config}/filebrowser/filebrowser.env
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD:?set in the Komodo stack environment}
     volumes:
       - ./config.yaml:/config.yaml:ro
       - ${CONFIG_ROOT:-/mnt/ssd/config}/filebrowser:/state

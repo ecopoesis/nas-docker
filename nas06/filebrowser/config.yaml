@@ -1,5 +1,5 @@
-# FileBrowser Quantum settings. The admin password comes from FILEBROWSER_ADMIN_PASSWORD
-# in ${CONFIG_ROOT}/filebrowser/filebrowser.env on nas06.
+# FileBrowser Quantum settings. The admin password comes from FILEBROWSER_ADMIN_PASSWORD,
+# a Komodo secret variable (see docker-compose.yml).
 server:
   cacheDir: /state/cache   # the image's default ("tmp" in its home dir) isn't writable by uid 568
   sources:
