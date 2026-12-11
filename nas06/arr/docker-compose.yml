@@ -1,7 +1,14 @@
 # Usenet automation: SABnzbd (downloader), Sonarr (TV), Radarr (movies), Prowlarr (indexers).
-# Migrated from the QNAP "high-seas" stack. Container paths (/tv, /movies, /downloads,
-# /incomplete-downloads) are unchanged so the migrated app databases keep working.
-# Host ports match the QNAP's, except Prowlarr, which is new.
+# Migrated from the QNAP "high-seas" stack. Host ports match the QNAP's, except Prowlarr, which is new.
+#
+# SABnzbd, Sonarr and Radarr share one mount: the whole media dataset at /data. Finished
+# downloads land in /data/complete, which is on the same ZFS dataset as /data/tv and
+# /data/movies, so imports are instant renames instead of copies. In-progress jobs stay in
+# /data/downloads/incomplete, a separate dataset that the media snapshots skip.
+#
+#   /data/complete               SABnzbd finished jobs (per-category subfolders)
+#   /data/downloads/incomplete   SABnzbd in-progress jobs (tank/media/downloads dataset)
+#   /data/tv, /data/movies       Sonarr / Radarr root folders (same paths Plex and Jellyfin use)
 #
 # Apps reach each other by service name on this stack's network, e.g. http://sabnzbd:8080.
 
@@ -21,8 +28,7 @@ services:
       - 10000:8080
     volumes:
       - ${CONFIG_ROOT:-/mnt/ssd/config}/sabnzbd:/config
-      - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/complete:/downloads
-      - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/incomplete:/incomplete-downloads
+      - ${MEDIA_ROOT:-/mnt/tank/media}:/data
 
   sonarr:
     <<: *common
@@ -32,9 +38,7 @@ services:
       - 10004:8989
     volumes:
       - ${CONFIG_ROOT:-/mnt/ssd/config}/sonarr:/config
-      - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/complete:/downloads
-      - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/incomplete:/incomplete-downloads
-      - ${MEDIA_ROOT:-/mnt/tank/media}/tv:/tv
+      - ${MEDIA_ROOT:-/mnt/tank/media}:/data
 
   radarr:
     <<: *common
@@ -44,10 +48,7 @@ services:
       - 10002:7878
     volumes:
       - ${CONFIG_ROOT:-/mnt/ssd/config}/radarr:/config
-      - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/complete:/downloads
-      - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/incomplete:/incomplete-downloads
-      - ${MEDIA_ROOT:-/mnt/tank/media}/downloads/resilio:/downloads-resilio
-      - ${MEDIA_ROOT:-/mnt/tank/media}/movies:/movies
+      - ${MEDIA_ROOT:-/mnt/tank/media}:/data
 
   prowlarr:
     <<: *common

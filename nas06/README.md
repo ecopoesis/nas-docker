@@ -16,9 +16,16 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
 
 - `${CONFIG_ROOT:-/mnt/ssd/config}/<app>`: app config, one dataset per app, on the
   `ssd` pool (mirrored Intel D3-S4510s). TrueNAS's Docker data (`ix-apps`) is on `ssd` too.
-- `${MEDIA_ROOT:-/mnt/tank/media}`: `movies/`, `tv/`, `roms/`, `downloads/{complete,incomplete,torrents,resilio}`.
-  Plex and Jellyfin mount it read-only. `downloads/` is its own dataset
-  (`tank/media/downloads`) so the media snapshots can leave it out.
+- `${MEDIA_ROOT:-/mnt/tank/media}`: `movies/`, `tv/`, `roms/`, `complete/`, `downloads/{incomplete,torrents,resilio}`.
+  Plex and Jellyfin mount it read-only at `/data`; SABnzbd, Sonarr and Radarr mount it
+  read-write at `/data`. `downloads/` is its own dataset (`tank/media/downloads`) so the
+  media snapshots can leave out in-progress jobs and torrents. `complete/` (SABnzbd's
+  finished jobs) is deliberately *not* in it: being on the same dataset as `tv/` and
+  `movies/` makes Sonarr/Radarr imports instant renames.
+- SMB share `media` (`smb://192.168.1.5/media`, user `miker`) covers the same tree; all
+  I/O runs as `apps:apps`. A Finder copy (⌥-drag) from `downloads/` is a ZFS block clone
+  (instant, no extra space); a Finder *move* across the `downloads/` dataset boundary is
+  copied through the Mac, so copy then delete instead.
 
 ## Scheduled maintenance (TrueNAS)
 
@@ -26,7 +33,7 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
 |---|---|---|
 | Snapshot `ssd/config` (hourly) | every hour | 2 days |
 | Snapshot `ssd/config` (daily) + replicate to `tank/replica/ssd-config` | 03:00 | 30 days |
-| Snapshot `tank/media`, excluding `downloads` | 04:00 | 14 days |
+| Snapshot `tank/media`, excluding `downloads` (but including `complete`) | 04:00 | 14 days |
 | Snapshot `tank/backup` | 07:00 | 90 days |
 | Scrub `tank` and `ssd` | Sundays 00:00, at most every 35 days | |
 | SMART short test (16 TB drives + Intel SSDs, cron) | Wednesdays 03:00 | |
@@ -38,6 +45,7 @@ their firmware doesn't keep a self-test log.
 
 ## Migration notes (from the QNAP)
 
-Container paths match the QNAP's (`/tv`, `/movies`, `/downloads`, Plex `/data`),
-so the migrated databases work unchanged. Later improvement: switch the arr apps
-to a single `/data` mount so imports are hard links instead of copies.
+Plex and Jellyfin kept the QNAP's `/data` paths, so their libraries work unchanged.
+The arr apps started on the QNAP's paths (`/tv`, `/movies`, `/downloads`) and were moved
+to the single `/data` mount on 2026-12-10: root folders `/data/tv` and `/data/movies`,
+SABnzbd `complete_dir` `/data/complete` and `download_dir` `/data/downloads/incomplete`.

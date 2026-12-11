@@ -1,6 +1,6 @@
 # Resilio Sync. Same container paths as on the QNAP, so the migrated config's
-# folder entries still resolve. Synced files land in media/downloads/resilio,
-# which Radarr also reads.
+# folder entries still resolve. Synced files land in media/downloads/resilio
+# (visible to Radarr as /data/downloads/resilio for manual imports).
 
 services:
   resilio:
