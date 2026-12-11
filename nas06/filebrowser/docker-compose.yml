@@ -8,7 +8,7 @@
 
 services:
   filebrowser:
-    image: gtstef/filebrowser:2.1.0-stable
+    image: gtstef/filebrowser:2.1.0-stable@sha256:17de8d0ac6a6bcfd5ef9aca43d6c0aa2fd031a07d6ee9b8a3b7c6c646efe35bf
     container_name: filebrowser
     user: "568:568"   # TrueNAS "apps" user
     restart: unless-stopped
