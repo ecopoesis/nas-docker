@@ -11,7 +11,7 @@
 
 services:
   hf-archive:
-    image: python:3.13.18-slim-trixie
+    image: python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
     container_name: hf-archive
     user: "568:568"   # TrueNAS "apps" user
     restart: "no"
