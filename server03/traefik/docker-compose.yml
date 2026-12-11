@@ -98,6 +98,10 @@ services:
       traefik.http.routers.resilio.service: resilio
       traefik.http.services.resilio.loadbalancer.server.url: http://192.168.1.5:10006
 
+      traefik.http.routers.files.rule: Host(`files.82greenleaf.net`)
+      traefik.http.routers.files.service: files
+      traefik.http.services.files.loadbalancer.server.url: http://192.168.1.5:10008
+
       # --- server03 (192.168.1.4) ---
       traefik.http.routers.portainer.rule: Host(`portainer-s03.82greenleaf.net`)
       traefik.http.routers.portainer.service: portainer

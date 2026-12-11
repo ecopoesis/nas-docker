@@ -9,6 +9,7 @@ server:
         defaultEnabled: true
 http:
   port: 80
+  externalUrl: https://files.82greenleaf.net   # via Traefik on server03; used for share links
 auth:
   methods:
     password:

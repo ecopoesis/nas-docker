@@ -1,4 +1,5 @@
-# FileBrowser Quantum: web file manager for the media tree, http://192.168.1.5:10008.
+# FileBrowser Quantum: web file manager for the media tree, https://files.82greenleaf.net
+# (Traefik on server03 -> http://192.168.1.5:10008).
 # (The original File Browser project was archived in 2026; Quantum is the maintained fork.)
 #
 # Runs as TrueNAS's "apps" user, so anything it creates or moves matches what the media
