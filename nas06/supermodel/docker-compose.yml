@@ -1,0 +1,20 @@
+# Supermodel: Hugging Face model archive manager (https://github.com/ecopoesis/supermodel).
+# Web UI at https://supermodel.82greenleaf.net (Traefik on server03 -> 192.168.1.5:10010).
+#
+# Keeps a list of models and archives each one's full weights plus the configured quants
+# into tank/models/<org>/<repo>/, one file at a time. Settings, the model list and the
+# Hugging Face token live in ${CONFIG_ROOT}/supermodel/state.json (set in the UI).
+
+services:
+  supermodel:
+    image: ghcr.io/ecopoesis/supermodel:0.1.0@sha256:a7c248e6e81fa6a393aae2c4e099b6c3af6e236394813d422dbee0d5e2671a22
+    container_name: supermodel
+    user: "568:568"   # TrueNAS "apps" user
+    restart: unless-stopped
+    ports:
+      - 10010:8000
+    environment:
+      TZ: Etc/UTC
+    volumes:
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/supermodel:/data
+      - ${MODELS_ROOT:-/mnt/tank/models}:/models

@@ -102,6 +102,10 @@ services:
       traefik.http.routers.files.service: files
       traefik.http.services.files.loadbalancer.server.url: http://192.168.1.5:10008
 
+      traefik.http.routers.supermodel.rule: Host(`supermodel.82greenleaf.net`)
+      traefik.http.routers.supermodel.service: supermodel
+      traefik.http.services.supermodel.loadbalancer.server.url: http://192.168.1.5:10010
+
       # --- server03 (192.168.1.4) ---
       traefik.http.routers.portainer.rule: Host(`portainer-s03.82greenleaf.net`)
       traefik.http.routers.portainer.service: portainer
