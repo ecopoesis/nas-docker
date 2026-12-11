@@ -40,6 +40,7 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
 | SMART short test (16 TB drives + Intel SSDs, cron) | Wednesdays 03:00 | |
 | SMART long test (same drives, cron) | 15th of the month, 03:00 | |
 | Offsite backup: restic → Hetzner Storage Box (cron, `backup/restic-backup.sh`) | 06:00 | 7 daily, 4 weekly, 12 monthly |
+| Offsite backup age check (`backup.sh check-age 48`, cron): emails if the newest backup is > 48 h old or the repo is unreadable | 18:00 | |
 
 `ssd` has autotrim on. The Patriot boot SSDs are left out of SMART tests because
 their firmware doesn't keep a self-test log.
@@ -71,3 +72,7 @@ not reachable over SSH) protect against a compromised nas06 deleting the backups
   Backed-up paths include the snapshot part (`…/.zfs/snapshot/restic/…`), so include filters must too.
 - Uses TrueNAS's bundled restic (`/usr/bin/restic`). Errors go to stderr, which the cron job
   emails; success is silent.
+- A second cron job runs `backup.sh check-age 48` daily and sends mail through TrueNAS's mail
+  settings (`mail.send`) if the newest backup is too old or the repo can't be read, so a backup
+  job that silently stops running still gets noticed. (TrueNAS has no API for custom alerts in
+  its UI, so this is email only.)
