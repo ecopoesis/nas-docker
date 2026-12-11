@@ -39,6 +39,7 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
 | Scrub `tank` and `ssd` | Sundays 00:00, at most every 35 days | |
 | SMART short test (16 TB drives + Intel SSDs, cron) | Wednesdays 03:00 | |
 | SMART long test (same drives, cron) | 15th of the month, 03:00 | |
+| Offsite backup: restic → Hetzner Storage Box (cron, `backup/restic-backup.sh`) | 06:00 | 7 daily, 4 weekly, 12 monthly |
 
 `ssd` has autotrim on. The Patriot boot SSDs are left out of SMART tests because
 their firmware doesn't keep a self-test log.
@@ -50,3 +51,23 @@ Plex and Jellyfin kept the QNAP's `/data` paths, so their libraries work unchang
 The arr apps started on the QNAP's paths (`/tv`, `/movies`, `/downloads`) and were moved
 to the single `/data` mount on 2026-12-10: root folders `/data/tv` and `/data/movies`,
 SABnzbd `complete_dir` `/data/complete` and `download_dir` `/data/downloads/incomplete`.
+
+## Offsite backup
+
+`backup/restic-backup.sh` backs up app config (`ssd/config`, minus Plex/Jellyfin caches) and
+the Google Drive copy (`tank/backup/gdrive-miker`), about 0.5 TB, to a Hetzner Storage Box
+(BX11, Germany) over SFTP. Media is not backed up offsite. Each run snapshots the datasets first
+so app databases are consistent, and the box's own daily snapshots (managed in Hetzner's console,
+not reachable over SSH) protect against a compromised nas06 deleting the backups.
+
+- Installed on nas06 as `/mnt/ssd/config/restic/backup.sh` with its `excludes`, SSH key
+  (ECDSA P-384), `known_hosts` and repository `password` in the same root-only dataset. To
+  update, copy the repo version over it (write to a temp file and `mv`, since a run may be in
+  progress).
+- The restic password is also in the owner's password manager. Without it the backup can't
+  be read.
+- Run restic by hand through the script, e.g. `backup.sh restic snapshots`,
+  `backup.sh restic restore latest --target /tmp/r --include '/mnt/ssd/config/sonarr'`.
+  Backed-up paths include the snapshot part (`…/.zfs/snapshot/restic/…`).
+- Uses TrueNAS's bundled restic (`/usr/bin/restic`). Errors go to stderr, which the cron job
+  emails; success is silent.

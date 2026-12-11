@@ -1,0 +1,68 @@
+#!/bin/bash
+# Nightly offsite backup: nas06 -> Hetzner Storage Box (u746836, Germany) with restic over SFTP.
+#
+# Installed on nas06 as /mnt/ssd/config/restic/backup.sh and run by a TrueNAS cron job (root).
+# Everything it needs lives in /mnt/ssd/config/restic (root-only, mode 700):
+#   ssh_key, known_hosts   SSH login to the Storage Box (ECDSA P-384, key-only, port 23)
+#   password               restic repository password (also in the owner's password manager)
+#   excludes               paths left out (rebuildable caches)
+#   cache/                 restic's local metadata cache
+#
+# What's backed up, each from a ZFS snapshot taken at the start of the run so app databases
+# are consistent: app config (ssd/config, every app) and the Google Drive copy
+# (tank/backup/gdrive-miker). Media is not backed up offsite.
+#
+# Usage: backup.sh            nightly run (backup, forget/prune, and a partial check on Sundays)
+#        backup.sh restic ...  run any restic command against the repo, e.g. `backup.sh restic snapshots`
+#
+# Quiet on success; errors go to stderr so the TrueNAS cron job emails them.
+
+set -euo pipefail
+
+D=/mnt/ssd/config/restic
+HOST=u746836.your-storagebox.de
+USER_=u746836
+SNAP=restic   # temporary ZFS snapshot name used for each run
+
+export RESTIC_REPOSITORY="sftp:${USER_}@${HOST}:restic"
+export RESTIC_PASSWORD_FILE="$D/password"
+export RESTIC_CACHE_DIR="$D/cache"
+SFTP_CMD="ssh -p 23 -i $D/ssh_key -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=$D/known_hosts -o ServerAliveInterval=60 ${USER_}@${HOST} -s sftp"
+
+r() { restic -o sftp.command="$SFTP_CMD" "$@"; }
+
+if [[ "${1:-}" == "restic" ]]; then shift; r "$@"; exit; fi
+
+# One run at a time: a nightly run starting during a long one would destroy its snapshots.
+exec 9>"$D/lock"
+flock -n 9 || { echo "restic backup already running; skipping this run" >&2; exit 1; }
+
+# Datasets to back up. ssd/config is recursive (one child per app); the restic dataset itself
+# holds only this job's own key, password and cache, so it's left out.
+SOURCES=(ssd/config tank/backup/gdrive-miker)
+
+cleanup() {
+  for ds in "${SOURCES[@]}"; do zfs destroy -r "$ds@$SNAP" 2>/dev/null || true; done
+}
+trap cleanup EXIT
+
+cleanup   # a crashed earlier run may have left its snapshot behind
+zfs snapshot -r ssd/config@$SNAP
+zfs snapshot tank/backup/gdrive-miker@$SNAP
+
+paths=()
+while read -r ds mnt; do
+  [[ "$ds" == ssd/config/restic ]] && continue
+  [[ -d "$mnt/.zfs/snapshot/$SNAP" ]] && paths+=("$mnt/.zfs/snapshot/$SNAP")
+done < <(zfs list -H -r -o name,mountpoint ssd/config tank/backup/gdrive-miker | grep -v '^ssd/config\s')
+
+r unlock >/dev/null 2>&1 || true   # clears only stale locks
+r backup --quiet --tag nightly --exclude-caches --exclude-file "$D/excludes" "${paths[@]}"
+# Group by tag, not by path list, so adding an app (a new dataset path) doesn't start a new
+# retention group and strand the old one.
+r forget --quiet --tag nightly --group-by host,tags --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+
+# Sundays: verify repository structure and re-read a random 5% of the stored data.
+if [[ "$(date -u +%u)" == 7 ]]; then
+  r check --quiet --read-data-subset=5%
+fi

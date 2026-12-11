@@ -1,0 +1,10 @@
+# restic --exclude-file for nas06/backup/restic-backup.sh: rebuildable caches and logs.
+# Paths are inside each dataset's temporary snapshot (…/.zfs/snapshot/restic/…).
+/mnt/ssd/config/plex/.zfs/snapshot/restic/Library/Application Support/Plex Media Server/Cache
+/mnt/ssd/config/plex/.zfs/snapshot/restic/Library/Application Support/Plex Media Server/Codecs
+/mnt/ssd/config/plex/.zfs/snapshot/restic/Library/Application Support/Plex Media Server/Crash Reports
+/mnt/ssd/config/plex/.zfs/snapshot/restic/Library/Application Support/Plex Media Server/Logs
+/mnt/ssd/config/plex/.zfs/snapshot/restic/Library/Application Support/Plex Media Server/Updates
+/mnt/ssd/config/jellyfin/.zfs/snapshot/restic/cache
+/mnt/ssd/config/jellyfin/.zfs/snapshot/restic/config/log
+/mnt/ssd/config/filebrowser/.zfs/snapshot/restic/cache
