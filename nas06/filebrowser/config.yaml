@@ -1,0 +1,18 @@
+# FileBrowser Quantum settings. The admin password comes from FILEBROWSER_ADMIN_PASSWORD
+# in ${CONFIG_ROOT}/filebrowser/filebrowser.env on nas06.
+server:
+  cacheDir: /state/cache   # the image's default ("tmp" in its home dir) isn't writable by uid 568
+  sources:
+    - path: /srv/media
+      name: media
+      config:
+        defaultEnabled: true
+http:
+  port: 80
+auth:
+  methods:
+    password:
+      enabled: true
+      minLength: 12
+      signup: false
+      adminUsername: miker

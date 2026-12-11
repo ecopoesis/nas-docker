@@ -1,0 +1,25 @@
+# FileBrowser Quantum: web file manager for the media tree, http://192.168.1.5:10008.
+# (The original File Browser project was archived in 2026; Quantum is the maintained fork.)
+#
+# Runs as TrueNAS's "apps" user, so anything it creates or moves matches what the media
+# containers expect. Settings are in config.yaml next to this file. The database, thumbnail
+# cache and filebrowser.env (FILEBROWSER_ADMIN_PASSWORD, not in git) live in
+# ${CONFIG_ROOT}/filebrowser.
+
+services:
+  filebrowser:
+    image: gtstef/filebrowser:2.1.0-stable
+    container_name: filebrowser
+    user: "568:568"   # TrueNAS "apps" user
+    restart: unless-stopped
+    ports:
+      - 10008:80
+    environment:
+      TZ: Etc/UTC
+      FILEBROWSER_CONFIG: /config.yaml
+      FILEBROWSER_DATABASE_PATH: /state/database.sqlite
+    env_file: ${CONFIG_ROOT:-/mnt/ssd/config}/filebrowser/filebrowser.env
+    volumes:
+      - ./config.yaml:/config.yaml:ro
+      - ${CONFIG_ROOT:-/mnt/ssd/config}/filebrowser:/state
+      - ${MEDIA_ROOT:-/mnt/tank/media}:/srv/media

@@ -11,6 +11,7 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
 | `arr/` | SABnzbd, Sonarr, Radarr, Prowlarr | 10000, 10004, 10002, 9696 |
 | `qbittorrent/` | qBittorrent (manual torrents) | 8090, 6881 |
 | `resilio/` | Resilio Sync | 10006, 55555 |
+| `filebrowser/` | FileBrowser Quantum (web file manager for `media`) | 10008 |
 
 ## Storage
 
