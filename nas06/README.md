@@ -67,7 +67,7 @@ not reachable over SSH) protect against a compromised nas06 deleting the backups
 - The restic password is also in the owner's password manager. Without it the backup can't
   be read.
 - Run restic by hand through the script, e.g. `backup.sh restic snapshots`,
-  `backup.sh restic restore latest --target /tmp/r --include '/mnt/ssd/config/sonarr'`.
-  Backed-up paths include the snapshot part (`…/.zfs/snapshot/restic/…`).
+  `backup.sh restic restore latest --target /tmp/r --include '/mnt/ssd/config/sonarr/.zfs/snapshot/restic'`.
+  Backed-up paths include the snapshot part (`…/.zfs/snapshot/restic/…`), so include filters must too.
 - Uses TrueNAS's bundled restic (`/usr/bin/restic`). Errors go to stderr, which the cron job
   emails; success is silent.
