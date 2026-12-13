@@ -1,6 +1,6 @@
 services:
   nut-upsd:
-    image: instantlinux/nut-upsd:2.8.3-r4
+    image: instantlinux/nut-upsd:2.8.3-r4@sha256:b516bfa03744b568d2440da3db0246adbcead9c56d5a122446e5592c86e76787
     container_name: nut-upsd
     restart: always
     environment:
