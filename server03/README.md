@@ -13,7 +13,7 @@ by Komodo (Core on nas06, https://komodo.82greenleaf.net) through the Periphery 
 | `music-assistant` | `music-assistant/` | Music Assistant | :8095, music.82greenleaf.net |
 | `chatterbox` | `chatterbox/` | Chatterbox TTS (built from upstream at a pinned commit) | :8004, tts.82greenleaf.net |
 | `tailscale` | `tailscale/` | Tailscale node | host network |
-| `rose-cinema` | `ecopoesis/rose-cinema` repo root | rose-cinema app + Postgres (built from source) | rose-cinema.82greenleaf.net |
+| `rose-cinema` | `ecopoesis/rose-cinema` repo root | rose-cinema app + Postgres (built from source); track cache on nas06 over NFS (`tank/media/music/rose-cinema`) | rose-cinema.82greenleaf.net |
 | `musicbrainz-docker` | files on host, `/opt/containers/musicbrainz-docker` | MusicBrainz DB-only mirror (upstream checkout; upgrade the upstream way) | Postgres :5433 |
 
 Secrets are Komodo secret variables referenced from each stack's environment as

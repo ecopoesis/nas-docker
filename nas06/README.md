@@ -28,6 +28,10 @@ deploys each folder from this repo; `komodo/` itself runs as a TrueNAS custom ap
   AI model weights archived by Supermodel (https://supermodel.82greenleaf.net), one folder per
   `<org>/<repo>` with `full/`, one folder per quant, and a `supermodel.json` recording sources,
   commits and checksums. Manage the list in its UI.
+- `tank/media/music` (its own dataset, so it's in the `tank/media` snapshots): music. `rose-cinema/`
+  is rose-cinema's downloaded Apple Music track cache, which server03's rose-cinema stack mounts
+  over NFS (export `/mnt/tank/media/music`, host 192.168.1.4 only, all I/O squashed to `apps:apps`;
+  set by `TRACKS_VOLUME_*` on the Komodo stack). Media, this included, isn't backed up offsite.
 - SMB share `media` (`smb://192.168.1.5/media`, user `miker`) covers the same tree; all
   I/O runs as `apps:apps`. A Finder copy (⌥-drag) from `downloads/` is a ZFS block clone
   (instant, no extra space); a Finder *move* across the `downloads/` dataset boundary is
