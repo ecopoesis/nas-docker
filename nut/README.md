@@ -1,19 +1,21 @@
 # NUT — UPS-triggered clean shutdown
 
-Brings every machine down cleanly when the **Vertiv GXT5** UPS (USB → server03) is
-about to run out of battery.
+Brings every machine down cleanly when the **Vertiv GXT5** UPS is about to run out of
+battery. Since 2026-12-13 the UPS is read over the network from its **Vertiv IntelliSlot
+Unity card** (`ups01`, 192.168.1.6, sw02 port 20) with SNMPv3; the USB cable to server03
+was removed.
 
 ## Topology
 
 ```
-            Vertiv GXT5 (USB)
-                  │
+     Vertiv GXT5 ── IntelliSlot Unity card (ups01, 192.168.1.6)
+                  │ SNMPv3 (udp/161)
             ┌─────┴───────────────────────────────┐
             │ server03 (192.168.1.4)               │
             │                                      │
             │  ┌────────────────────────────────┐  │
             │  │ nut-upsd container (Portainer)  │  │   ← this stack
-            │  │  usbhid-ups driver + upsd :3493 │  │
+            │  │  snmp-ups driver + upsd :3493   │  │
             │  └────────────────────────────────┘  │
             │  upsmon (native, PRIMARY) ──────────┐ │
             └──────────────────────────────────── │ ┘
@@ -38,12 +40,20 @@ about to run out of battery.
 ## 1. Deploy the NUT server stack (server03, via Portainer)
 
 **Prerequisite (one-time, on server03):** the stack bind-mounts the GXT5 driver
-definition from the host. Place it first:
+definition from the host. Place it first, then replace the two `SET_ON_SERVER03_ONLY`
+placeholders with the SNMPv3 passphrases of user `nut` on the card:
 
 ```bash
 sudo mkdir -p /opt/containers/nut
-sudo cp nut/local/ups.conf /opt/containers/nut/ups.conf
+sudo install -m 640 nut/local/ups.conf /opt/containers/nut/ups.conf
+sudo editor /opt/containers/nut/ups.conf
 ```
+
+**The card (Unity web UI, https://192.168.1.6):** SNMP must be enabled under
+*Communications → Supported Protocols*, the SNMPv3 engine enabled under *SNMP*, and a
+read-only SNMPv3 user `nut` with SHA authentication and AES privacy. Without the protocol
+switch the card doesn't answer SNMP at all (every request times out). Verify from server03:
+`docker exec nut-upsd upsc gxt5` should show `driver.name: snmp-ups`.
 
 Portainer → **Stacks → Add stack → Git repository**:
 
@@ -72,13 +82,13 @@ docker exec nut-upsd upsc gxt5
 
 You should see `ups.status: OL`, `battery.charge: 100`, `battery.runtime` (seconds),
 `ups.model: GXT5 LI`, etc. (Verified working on this unit: runtime is reported
-correctly in seconds, ~49 min at full charge.) If you get `Driver not connected`,
-confirm `lsusb` shows `10af:1000` and the container has the USB device
-(`devices: /dev/bus/usb`).
+correctly in seconds, ~43-49 min at full charge.) If you get `Driver not connected`,
+check the card answers SNMP from server03 and the passphrases in the host file match.
 
-> **Why `/opt/containers/nut/ups.conf` exists:** the GXT5 (`10af:1000`) isn't
-> auto-claimed by `usbhid-ups` — it must be forced with an explicit `productid = 1000`,
-> which this image's env-only config can't express. The driver section is therefore
+> **Why `/opt/containers/nut/ups.conf` exists:** the SNMP driver needs settings (host,
+> MIB, SNMPv3 credentials) this image's env-only config can't express, and the
+> passphrases must stay out of git. (It started out for the USB era, when the GXT5
+> `10af:1000` had to be forced with an explicit productid.) The driver section is therefore
 > bind-mounted from a pre-created host file to `/etc/nut/local/ups.conf` (the image
 > copies it to `/etc/nut/ups.conf` on startup). A pre-created absolute-path file is used
 > because Portainer doesn't render inline compose `configs`, a missing bind source gets
@@ -129,6 +139,8 @@ Because the driver is containerized, NUT does **not** tell the UPS to cut power 
 end of shutdown ("kill power" is skipped). Consequence: after a clean shutdown the
 machines stay off until mains is restored. Set each machine's BIOS/UEFI to
 **Restore on AC Power Loss = Power On** so they boot automatically when power returns.
+nas06 (also a NUT secondary, configured in TrueNAS) does this through its BMC:
+`ipmitool chassis policy always-on` (set 2026-12-13; it had been always-off).
 
 ## How the shutdown actually fires
 
@@ -145,7 +157,7 @@ machines stay off until mains is restored. Set each machine's BIOS/UEFI to
 | Path | Purpose |
 |------|---------|
 | `docker-compose.yml` | NUT server stack (driver + upsd) for Portainer |
-| `local/ups.conf` | GXT5 driver def; copy to `/opt/containers/nut/ups.conf` on server03 |
+| `local/ups.conf` | GXT5 SNMP driver def (passphrase placeholders); real copy at `/opt/containers/nut/ups.conf` on server03 |
 | `.env.example` | template for `NUT_PASSWORD` |
 | `host/server03/install.sh` | native upsmon (primary) installer |
 | `host/server03/nut-shutdown.sh` | primary SHUTDOWNCMD (UDM poweroff + halt) |
