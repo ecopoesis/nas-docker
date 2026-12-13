@@ -1,0 +1,15 @@
+# Music Assistant (http://192.168.1.4:8095, music.82greenleaf.net). Moved here from the
+# rose-cinema repo's deploy/ folder; rose-cinema talks to it over MA_URL.
+services:
+  music-assistant:
+    image: ghcr.io/music-assistant/server:2.8.6
+    container_name: music-assistant
+    restart: unless-stopped
+    # Host network so AirPlay/mDNS/Chromecast/Sonos discovery can see LAN devices.
+    network_mode: host
+    # Privileged is recommended by upstream (some built-in players, Bluetooth).
+    privileged: true
+    volumes:
+      - /opt/containers/music-assistant:/data
+    environment:
+      LOG_LEVEL: info

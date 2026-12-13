@@ -1,7 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "docker:pinDigests"],
-  "includePaths": ["nas06/**"],
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests"
+  ],
+  "includePaths": [
+    "nas06/**",
+    "server03/**",
+    "homebridge01/**",
+    "nut/**"
+  ],
   "dependencyDashboard": {
     "enabled": true
   },
@@ -11,26 +19,53 @@
   "packageRules": [
     {
       "description": "Stay on the MongoDB 8.0 line (8.1/8.3 are short-lived rapid releases)",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["mongo"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "mongo"
+      ],
       "allowedVersions": "<8.1"
     },
     {
       "description": "linuxserver.io tags: <version>[.<build>][-<extra>]-ls<rebuild>; stable channel only",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["/^lscr\\.io\\/linuxserver\\//"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/^lscr\\.io\\/linuxserver\\//"
+      ],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?(?:[-_][0-9a-z.]+?)?-ls(?<revision>\\d+)$"
     },
     {
+      "description": "Homebridge tags are dates (YYYY-MM-DD); stable channel only (no alpha-/beta-/ubuntu/synology)",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "homebridge/homebridge"
+      ],
+      "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
+    },
+    {
       "description": "Major app upgrades (e.g. Sonarr 4 -> 5) need a human: never group or rush them",
-      "matchDatasources": ["docker"],
-      "matchUpdateTypes": ["major"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "dependencyDashboardApproval": true
     },
     {
       "description": "Update Komodo core and periphery together",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/moghtech/komodo-core", "ghcr.io/moghtech/komodo-periphery"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/moghtech/komodo-core",
+        "ghcr.io/moghtech/komodo-periphery"
+      ],
       "groupName": "komodo"
     }
   ]

@@ -1,8 +1,8 @@
-version: "3.9"
-
+# Homebridge (http://192.168.16.40:8581, homebridge.82greenleaf.net). Deployed by Komodo;
+# updates arrive as Renovate PRs (homebridge tags are dates, YYYY-MM-DD).
 services:
   homebridge:
-    image: homebridge/homebridge:latest
+    image: homebridge/homebridge:2026-12-11
     container_name: homebridge
     network_mode: host
     environment:
@@ -25,14 +25,3 @@ services:
       retries: 5
       start_period: 300s
       timeout: 2s
-  watchtower:
-    image: containrrr/watchtower
-    container_name: watchtower
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /etc/localtime:/etc/localtime:ro
-    environment:
-      - TZ=America/New_York  
-    command: homebridge --cleanup --schedule "0 0 4 * * *"
-

@@ -1,6 +1,6 @@
 services:
   nut-upsd:
-    image: instantlinux/nut-upsd:latest
+    image: instantlinux/nut-upsd:2.8.3-r4
     container_name: nut-upsd
     restart: always
     environment:
@@ -32,7 +32,7 @@ services:
   # Web dashboard for NUT. Reaches upsd by container name on the shared stack network.
   # Connection is pre-seeded in /opt/containers/peanut/settings.yml (NUT_SERVERS -> nut-upsd:3493).
   peanut:
-    image: brandawg93/peanut:latest
+    image: brandawg93/peanut:6.0.0
     container_name: peanut
     restart: always
     depends_on:

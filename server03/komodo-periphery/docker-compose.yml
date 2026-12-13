@@ -1,0 +1,33 @@
+# Komodo Periphery agent for server03. Connects out to Komodo Core on nas06
+# (ws://192.168.1.5:9120), which then deploys this host's stacks from this repo.
+#
+# Bootstrap / update (not managed by Komodo itself), on server03:
+#   cd ~/nas-docker && git pull && cd server03/komodo-periphery
+#   docker compose up -d
+# First connect only: put PERIPHERY_ONBOARDING_KEY=O-... in a git-ignored .env here
+# (Komodo -> Settings -> Onboarding); delete it once the server shows "Ok".
+services:
+  periphery:
+    image: ghcr.io/moghtech/komodo-periphery:2.3.4
+    container_name: komodo-periphery
+    labels:
+      komodo.skip:
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+      PERIPHERY_CORE_ADDRESS: ws://192.168.1.5:9120
+      PERIPHERY_CONNECT_AS: server03
+      PERIPHERY_ONBOARDING_KEY: ${PERIPHERY_ONBOARDING_KEY:-}
+      PERIPHERY_CORE_PUBLIC_KEYS: file:/config/keys/core.pub
+      # Stacks are cloned under here. Same path inside and outside the container.
+      PERIPHERY_ROOT_DIRECTORY: /etc/komodo
+      PERIPHERY_INCLUDE_DISK_MOUNTS: /etc/hostname
+    volumes:
+      - /etc/komodo/keys:/config/keys
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/proc
+      - /etc/komodo:/etc/komodo
+      # Host-managed files: bind-mount sources (ups.conf, app data) and the
+      # files-on-host musicbrainz-docker checkout. Same path inside and out.
+      - /opt/containers:/opt/containers
