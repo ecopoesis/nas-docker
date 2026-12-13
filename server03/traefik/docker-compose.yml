@@ -111,9 +111,10 @@ services:
       traefik.http.routers.portainer.service: portainer
       traefik.http.services.portainer.loadbalancer.server.url: https://192.168.1.4:9443
 
-      traefik.http.routers.ups.rule: Host(`ups.82greenleaf.net`)
-      traefik.http.routers.ups.service: ups
-      traefik.http.services.ups.loadbalancer.server.url: http://192.168.1.4:8080
+      # PeaNUT (NUT web dashboard)
+      traefik.http.routers.nut.rule: Host(`nut.82greenleaf.net`)
+      traefik.http.routers.nut.service: nut
+      traefik.http.services.nut.loadbalancer.server.url: http://192.168.1.4:8080
 
       traefik.http.routers.chat.rule: Host(`chat.82greenleaf.net`)
       traefik.http.routers.chat.service: chat
@@ -130,6 +131,11 @@ services:
       traefik.http.routers.tts.rule: Host(`tts.82greenleaf.net`)
       traefik.http.routers.tts.service: tts
       traefik.http.services.tts.loadbalancer.server.url: http://192.168.1.4:8004
+
+      # --- UPS: Vertiv GXT5's IntelliSlot Unity card (self-signed HTTPS) ---
+      traefik.http.routers.ups01.rule: Host(`ups01.82greenleaf.net`)
+      traefik.http.routers.ups01.service: ups01
+      traefik.http.services.ups01.loadbalancer.server.url: https://192.168.1.6:443
 
       # --- homebridge01 (192.168.16.40) ---
       traefik.http.routers.homebridge.rule: Host(`homebridge.82greenleaf.net`)
