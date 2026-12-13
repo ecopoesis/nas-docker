@@ -4,14 +4,11 @@
 # DNS-01 against Gandi LiveDNS: nothing is exposed to the internet, no port forwards.
 # Names resolve only on the LAN (UniFi local DNS, see unifi/dns-sync.sh), all -> server03.
 #
-# Every route is a label on this container (no files to copy onto the host), so
-# Portainer's git deploy picks up changes directly. To add a service, copy a
-# router/service label pair below, then re-run unifi/dns-sync.sh.
-#
-# Portainer -> Stacks -> Add stack -> Git repository
-#   Compose path: server03/traefik/docker-compose.yml
-#   Env:          GANDIV5_PERSONAL_ACCESS_TOKEN  (Gandi PAT, scoped to 82greenleaf.net,
-#                 "Manage domain name technical configurations")
+# Every route is a label on this container (no files to copy onto the host). Deployed by
+# Komodo (stack "traefik", server03): to add a service, copy a router/service label pair
+# below, push, Deploy the stack in Komodo, then re-run unifi/dns-sync.sh.
+#   Env: GANDIV5_PERSONAL_ACCESS_TOKEN=[[GANDIV5_PERSONAL_ACCESS_TOKEN]] (Komodo secret: Gandi PAT
+#        scoped to 82greenleaf.net, "Manage domain name technical configurations")
 
 services:
   traefik:
@@ -40,7 +37,7 @@ services:
       - --certificatesresolvers.le.acme.dnschallenge.provider=gandiv5
       # Check propagation against public resolvers, not the UDM (which serves local overrides).
       - --certificatesresolvers.le.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53
-      # Backends are LAN hosts; a few (TrueNAS, Portainer, UDM) only offer self-signed HTTPS.
+      # Backends are LAN hosts; a few (TrueNAS, UDM, KVMs, UPS card) only offer self-signed HTTPS.
       - --serverstransport.insecureskipverify=true
     volumes:
       - letsencrypt:/letsencrypt
@@ -107,9 +104,6 @@ services:
       traefik.http.services.supermodel.loadbalancer.server.url: http://192.168.1.5:10010
 
       # --- server03 (192.168.1.4) ---
-      traefik.http.routers.portainer.rule: Host(`portainer-s03.82greenleaf.net`)
-      traefik.http.routers.portainer.service: portainer
-      traefik.http.services.portainer.loadbalancer.server.url: https://192.168.1.4:9443
 
       # PeaNUT (NUT web dashboard)
       traefik.http.routers.nut.rule: Host(`nut.82greenleaf.net`)
@@ -142,9 +136,6 @@ services:
       traefik.http.routers.homebridge.service: homebridge
       traefik.http.services.homebridge.loadbalancer.server.url: http://192.168.16.40:8581
 
-      traefik.http.routers.portainer-hb.rule: Host(`portainer-hb.82greenleaf.net`)
-      traefik.http.routers.portainer-hb.service: portainer-hb
-      traefik.http.services.portainer-hb.loadbalancer.server.url: https://192.168.16.40:9443
 
       # --- GL.iNet KVMs (self-signed HTTPS; video/input over websockets) ---
       traefik.http.routers.kvm01.rule: Host(`kvm01.82greenleaf.net`)

@@ -14,7 +14,7 @@ was removed.
             │ server03 (192.168.1.4)               │
             │                                      │
             │  ┌────────────────────────────────┐  │
-            │  │ nut-upsd container (Portainer)  │  │   ← this stack
+            │  │ nut-upsd container (Komodo)     │  │   ← this stack
             │  │  snmp-ups driver + upsd :3493   │  │
             │  └────────────────────────────────┘  │
             │  upsmon (native, PRIMARY) ──────────┐ │
@@ -31,13 +31,13 @@ was removed.
 ```
 
 - **`upsd` + driver are containerized** (this stack) — that's the part you deploy in
-  Portainer.
+  Komodo.
 - **`upsmon` runs natively on each Ubuntu host.** The process that actually powers a
   box off must be a host root process, independent of the Docker daemon (which may be
   dying during a power event). See the fragility discussion in the repo history.
 - One shared monitor account (`upsmon` / `NUT_PASSWORD`) is used by every upsmon.
 
-## 1. Deploy the NUT server stack (server03, via Portainer)
+## 1. Deploy the NUT server stack (server03, via Komodo)
 
 **Prerequisite (one-time, on server03):** the stack bind-mounts the GXT5 driver
 definition from the host. Place it first, then replace the two `SET_ON_SERVER03_ONLY`
@@ -55,15 +55,11 @@ read-only SNMPv3 user `nut` with SHA authentication and AES privacy. Without the
 switch the card doesn't answer SNMP at all (every request times out). Verify from server03:
 `docker exec nut-upsd upsc gxt5` should show `driver.name: snmp-ups`.
 
-Portainer → **Stacks → Add stack → Git repository**:
+Komodo stack `nut` on server03: repo `ecopoesis/nas-docker`, run directory `nut`, project
+name `nut`, environment `NUT_PASSWORD=[[NUT_PASSWORD]]` and
+`PEANUT_WEB_PASSWORD=[[PEANUT_WEB_PASSWORD]]` (Komodo secret variables).
 
-| Field | Value |
-|-------|-------|
-| Repository URL | `https://github.com/ecopoesis/nas-docker` |
-| Compose path | `nut/docker-compose.yml` |
-| Environment variables | `NUT_PASSWORD` (strong password) and `PEANUT_WEB_PASSWORD` (dashboard login) |
-
-The stack includes **PeaNUT**, a web dashboard at `http://192.168.1.4:8080` (login
+The stack includes **PeaNUT**, a web dashboard at `https://nut.82greenleaf.net` (`http://192.168.1.4:8080`) (login
 `admin` / `PEANUT_WEB_PASSWORD`). It reaches upsd by container name; its NUT connection
 is pre-seeded in `/opt/containers/peanut/settings.yml`. That dir must exist and be owned
 by uid/gid 1000 before deploy:
@@ -91,12 +87,12 @@ check the card answers SNMP from server03 and the passphrases in the host file m
 > `10af:1000` had to be forced with an explicit productid.) The driver section is therefore
 > bind-mounted from a pre-created host file to `/etc/nut/local/ups.conf` (the image
 > copies it to `/etc/nut/ups.conf` on startup). A pre-created absolute-path file is used
-> because Portainer doesn't render inline compose `configs`, a missing bind source gets
+> because a missing bind source gets
 > created as a directory, and a read-only *directory* mount makes the image abort.
 > Shutdown triggers on the UPS's own `LB` low-battery flag regardless of the runtime
 > number.
 
-> Passwords stay out of git: `NUT_PASSWORD` is set in the Portainer stack environment
+> Passwords stay out of git: `NUT_PASSWORD` is a Komodo secret variable
 > (or a local, git-ignored `nut/.env` — see `.env.example`). The image can also read a
 > Docker secret named `nut-upsd-password` instead.
 
@@ -156,7 +152,7 @@ nas06 (also a NUT secondary, configured in TrueNAS) does this through its BMC:
 
 | Path | Purpose |
 |------|---------|
-| `docker-compose.yml` | NUT server stack (driver + upsd) for Portainer |
+| `docker-compose.yml` | NUT server stack (driver + upsd + PeaNUT), deployed by Komodo |
 | `local/ups.conf` | GXT5 SNMP driver def (passphrase placeholders); real copy at `/opt/containers/nut/ups.conf` on server03 |
 | `.env.example` | template for `NUT_PASSWORD` |
 | `host/server03/install.sh` | native upsmon (primary) installer |
