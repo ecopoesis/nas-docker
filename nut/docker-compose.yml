@@ -20,11 +20,7 @@ services:
       # makes the image's chgrp abort, and a missing bind source makes Docker create the
       # source as a directory. Portainer also does not render inline compose `configs`.
       - /opt/containers/nut/ups.conf:/etc/nut/local/ups.conf:ro
-    devices:
-      # Whole USB bus: survives device renumbering across reboots.
-      - /dev/bus/usb:/dev/bus/usb
-    device_cgroup_rules:
-      - "c 189:* rwm"                # allow any USB char device (major 189)
+    # The driver reads the UPS over SNMP from its network card (no USB), so no devices.
     ports:
       - "3493:3493"                  # upsd, reachable by remote NUT clients
     logging:
