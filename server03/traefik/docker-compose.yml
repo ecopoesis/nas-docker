@@ -135,6 +135,11 @@ services:
       traefik.http.routers.dash-staging.service: dash-staging
       traefik.http.services.dash-staging.loadbalancer.server.url: http://192.168.1.4:8771
 
+      # Settings page for the dashboard (calendars, location): the production server under
+      # its own name, the only one it accepts management requests on (MANAGEMENT_HOST).
+      traefik.http.routers.dash-management.rule: Host(`dash-management.82greenleaf.net`)
+      traefik.http.routers.dash-management.service: dash
+
       # --- UPS: Vertiv GXT5's IntelliSlot Unity card (self-signed HTTPS) ---
       traefik.http.routers.ups01.rule: Host(`ups01.82greenleaf.net`)
       traefik.http.routers.ups01.service: ups01
