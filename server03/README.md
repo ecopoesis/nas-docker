@@ -14,10 +14,12 @@ by Komodo (Core on nas06, https://komodo.82greenleaf.net) through the Periphery 
 | `chatterbox` | `chatterbox/` | Chatterbox TTS (built from upstream at a pinned commit) | :8004, tts.82greenleaf.net |
 | `tailscale` | `tailscale/` | Tailscale node | host network |
 | `rose-cinema` | `ecopoesis/rose-cinema` repo root | rose-cinema app + Postgres (built from source); track cache on nas06 over NFS (`tank/media/music/rose-cinema`) | rose-cinema.82greenleaf.net |
+| `ochre-economy` | `ecopoesis/ochre-economy` repo root, branch `production` | Wall dashboard shown by the wall display Pi (built from source) | :8770, dash.82greenleaf.net |
+| `ochre-economy-staging` | `ecopoesis/ochre-economy` repo root, branch `main` | Same, for trying changes before `deploy/promote.sh` | :8771, dash-staging.82greenleaf.net |
 | `musicbrainz-docker` | files on host, `/opt/containers/musicbrainz-docker` | MusicBrainz DB-only mirror (upstream checkout; upgrade the upstream way) | Postgres :5433 |
 
 Secrets are Komodo secret variables referenced from each stack's environment as
 `NAME=[[VARIABLE]]`. Stacks that build their own image (`chatterbox`, `rose-cinema`,
-`musicbrainz-docker`) have Komodo's auto-pull off.
+`ochre-economy`, `ochre-economy-staging`, `musicbrainz-docker`) have Komodo's auto-pull off.
 
 Agent bootstrap/update: see `komodo-periphery/docker-compose.yml`.

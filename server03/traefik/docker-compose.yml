@@ -126,6 +126,15 @@ services:
       traefik.http.routers.tts.service: tts
       traefik.http.services.tts.loadbalancer.server.url: http://192.168.1.4:8004
 
+      # ochre-economy wall dashboard: production (what the display shows) and staging
+      traefik.http.routers.dash.rule: Host(`dash.82greenleaf.net`)
+      traefik.http.routers.dash.service: dash
+      traefik.http.services.dash.loadbalancer.server.url: http://192.168.1.4:8770
+
+      traefik.http.routers.dash-staging.rule: Host(`dash-staging.82greenleaf.net`)
+      traefik.http.routers.dash-staging.service: dash-staging
+      traefik.http.services.dash-staging.loadbalancer.server.url: http://192.168.1.4:8771
+
       # --- UPS: Vertiv GXT5's IntelliSlot Unity card (self-signed HTTPS) ---
       traefik.http.routers.ups01.rule: Host(`ups01.82greenleaf.net`)
       traefik.http.routers.ups01.service: ups01
