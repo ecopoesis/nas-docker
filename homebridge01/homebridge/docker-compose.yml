@@ -2,7 +2,7 @@
 # updates arrive as Renovate PRs (homebridge tags are dates, YYYY-MM-DD).
 services:
   homebridge:
-    image: homebridge/homebridge:2026-12-11
+    image: homebridge/homebridge:2026-12-22@sha256:3d3a8e879f5ac59800b666a779b24ce5f1fb7cf3a1b418175907a25aaf50bf62
     container_name: homebridge
     network_mode: host
     environment:
