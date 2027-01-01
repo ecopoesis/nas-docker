@@ -14,9 +14,51 @@
     "enabled": true
   },
   "minimumReleaseAge": "3 days",
-  "internalChecksFilter": "strict",
+  "internalChecksFilter": "none",
   "prHourlyLimit": 0,
+  "assignees": [
+    "ecopoesis"
+  ],
+  "assignAutomerge": true,
+  "platformAutomerge": false,
   "packageRules": [
+    {
+      "description": "Automerge minor and patch updates once they clear minimumReleaseAge. PRs open right away; closing one vetoes it",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "These registries publish no release dates, so Renovate can't age them: open PRs anyway and never let Renovate merge them",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/**",
+        "lscr.io/**"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
+    },
+    {
+      "description": "The label lets .github/workflows/pocket-veto.yml merge these after 3 days open",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/**",
+        "lscr.io/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "addLabels": [
+        "pocket-veto"
+      ]
+    },
     {
       "description": "Stay on the MongoDB 8.0 line (8.1/8.3 are short-lived rapid releases)",
       "matchDatasources": [

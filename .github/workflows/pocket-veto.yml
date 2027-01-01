@@ -1,0 +1,62 @@
+# Merges Renovate PRs that nobody objected to within WAIT_DAYS.
+#
+# Only for images on ghcr.io and lscr.io: they publish no release dates, so Renovate
+# can't enforce minimumReleaseAge on them. renovate.json puts the `pocket-veto` label on
+# their minor and patch PRs. Renovate merges the Docker Hub ones itself.
+#
+# To veto: close the PR, or add the `hold` label to pause it. New commits restart the clock.
+name: Pocket veto
+
+on:
+  schedule:
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list what would be merged
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency: pocket-veto
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      WAIT_DAYS: 3
+    steps:
+      - name: Merge unopposed PRs
+        shell: bash
+        run: |
+          prs=$(gh pr list --state open --base main --label pocket-veto --limit 30 \
+            --json number,title,author,labels,isCrossRepository,isDraft,createdAt,commits,headRefOid,statusCheckRollup)
+
+          ready=$(jq -r --argjson days "$WAIT_DAYS" '
+            .[]
+            | select(.author.login == "app/renovate" and (.isCrossRepository or .isDraft | not))
+            | select(all(.labels[].name; . != "hold"))
+            | select(([.createdAt, .commits[].committedDate] | map(fromdate) | max) < now - $days * 86400)
+            | [.statusCheckRollup[] | if .__typename == "CheckRun" then .conclusion else .state end] as $checks
+            | select(($checks | length) > 0 and all($checks[]; IN("SUCCESS", "NEUTRAL", "SKIPPED")))
+            | [.number, .headRefOid, .title] | @tsv' <<<"$prs")
+
+          if [[ -z "$ready" ]]; then echo "Nothing to merge"; exit 0; fi
+
+          failed=0
+          while IFS=$'\t' read -r number sha title; do
+            echo "#$number $title"
+            [[ "$DRY_RUN" == "true" ]] && continue
+            # --match-head-commit: refuse if the PR changed since it was checked
+            gh pr merge "$number" --squash --match-head-commit "$sha" </dev/null \
+              || { echo "::error::Could not merge #$number"; failed=1; }
+          done <<<"$ready"
+          exit "$failed"
