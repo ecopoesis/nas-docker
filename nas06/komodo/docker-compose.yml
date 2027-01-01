@@ -24,7 +24,7 @@ services:
       - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/mongo/configdb:/data/configdb
 
   core:
-    image: ghcr.io/moghtech/komodo-core:2.3.4
+    image: ghcr.io/moghtech/komodo-core:2.4.0@sha256:696ccc8a657c7ebb1020ef3adfd4c02e360f11bd9f58867b01adc36c6bd871aa
     labels:
       komodo.skip:
     init: true
@@ -53,7 +53,7 @@ services:
       - ${CONFIG_ROOT:-/mnt/ssd/config}/komodo/backups:/backups
 
   periphery:
-    image: ghcr.io/moghtech/komodo-periphery:2.3.4
+    image: ghcr.io/moghtech/komodo-periphery:2.4.0@sha256:f7bc1821f469c3e689411467685d210a785e6a76cc51337113dbced26a5ddef3
     labels:
       komodo.skip:
     init: true

@@ -8,7 +8,7 @@
 # (Komodo -> Settings -> Onboarding); delete it once the server shows "Ok".
 services:
   periphery:
-    image: ghcr.io/moghtech/komodo-periphery:2.3.4
+    image: ghcr.io/moghtech/komodo-periphery:2.4.0@sha256:f7bc1821f469c3e689411467685d210a785e6a76cc51337113dbced26a5ddef3
     container_name: komodo-periphery
     labels:
       komodo.skip:
