@@ -13,7 +13,7 @@ services:
       OLLAMA_NUM_PARALLEL: 2
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.9.2
+    image: ghcr.io/open-webui/open-webui:v0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
     container_name: open-webui
     restart: unless-stopped
     ports:
