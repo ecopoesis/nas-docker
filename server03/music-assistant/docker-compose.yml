@@ -2,7 +2,7 @@
 # rose-cinema repo's deploy/ folder; rose-cinema talks to it over MA_URL.
 services:
   music-assistant:
-    image: ghcr.io/music-assistant/server:2.8.6
+    image: ghcr.io/music-assistant/server:2.11.3@sha256:76c2bbd2aad8557a600a68861ab917f5cbe181daf041500a77a3e6481628744c
     container_name: music-assistant
     restart: unless-stopped
     # Host network so AirPlay/mDNS/Chromecast/Sonos discovery can see LAN devices.
