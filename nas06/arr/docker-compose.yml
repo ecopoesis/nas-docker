@@ -42,7 +42,7 @@ services:
 
   radarr:
     <<: *common
-    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls328
+    image: lscr.io/linuxserver/radarr:7.1.2.11103-ls333@sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a
     container_name: radarr
     ports:
       - 10002:7878
