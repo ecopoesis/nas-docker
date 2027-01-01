@@ -32,7 +32,7 @@ services:
   # Web dashboard for NUT. Reaches upsd by container name on the shared stack network.
   # Connection is pre-seeded in /opt/containers/peanut/settings.yml (NUT_SERVERS -> nut-upsd:3493).
   peanut:
-    image: brandawg93/peanut:6.2.0@sha256:b6bf626143cff8bc2797dd42cb7b231de833fa9fda9b770321c623c71433ec28
+    image: brandawg93/peanut:6.5.0@sha256:5019a89ef5d8757808f079726e35625dc88ab8d1cbd7b14ffcc7e79b9bac1ddb
     container_name: peanut
     restart: always
     depends_on:
